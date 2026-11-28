@@ -1,144 +1,89 @@
-# Anti-slop starter kit
+# Clockout
 
-AI makes it easy to build something that looks finished and is wrong. This kit is a tiny
-business helper that cannot go live while it is wrong: every change runs the checks, and
-only a change that passes them is deployed.
+Automations for small businesses (first target: a hair salon) that check their own work. A run only counts as done once every check has passed and every text is confirmed delivered.
 
-You need a GitHub account. You do not need to install anything for steps 1 to 5.
+## Run it
 
-## What is in the box
-
-| Part | Where | What it does |
-| --- | --- | --- |
-| The helper | `site/` | A quote calculator for a painting business. `site/quote.js` holds the rules. |
-| The real cases | `cases/cases.json` | Jobs with the answer the owner confirmed. |
-| The checks | `checks/` | Run every case, scan the site for filler and leftovers, catch a changed answer, and test themselves. |
-| The pipeline | `.github/workflows/pipeline.yml` | Runs the checks on every change. Deploys only when they pass. |
-| The hook | `.claude/settings.json` | Makes Claude Code run the checks after every edit and before it says "done". |
-| The rules | `CLAUDE.md` | What Claude must and must not do in this project. |
-
-## Step 1: make it yours (2 minutes)
-
-1. Click **Use this template**, then **Create a new repository**.
-2. Give it a name, keep it **Public**, click **Create repository**.
-
-## Step 2: watch the pipeline (2 minutes)
-
-1. Open the **Actions** tab of your new repository.
-2. Open the run called **Pipeline**. The **Checks** job turns green.
-3. Click **Checks**, then **Run every check**, and read the output: 4 of 4 cases correct.
-4. **Go live** is grey for now. It is skipped until you switch the site on in step 3.
-
-If there is no run yet, click **Pipeline** on the left, then **Run workflow**.
-
-## Step 3: go live (3 minutes)
-
-1. Open **Settings**, then **Pages**.
-2. Under **Source**, choose **GitHub Actions**.
-3. Go back to **Actions**, open **Pipeline**, click **Run workflow**.
-4. **Go live** now runs. When it is green, open the link shown on that job. That is your live helper.
-
-## Step 4: break it on purpose (5 minutes)
-
-1. Open `site/quote.js` and click the pencil.
-2. Change `VAT_RATE = 0.19` to `VAT_RATE = 0.91`. Click **Commit changes**.
-3. Open **Actions**. **Checks** turns red, and nothing after it runs.
-4. Reload your live helper. It still shows the right totals: the wrong version never went live.
-5. Change it back to `0.19` and commit. Green again, and deployed.
-
-## Step 5: a new rule starts as a case (6 minutes)
-
-The owner tells you: "Jobs over 100 m² get 10% off the labour."
-
-1. Open `cases/cases.json`, click the pencil, and add this case before the final `]`.
-   Put a comma after the `}` of the case above it.
-
-   ```json
-   {
-     "name": "Big job: 10% off labour over 100 m²",
-     "input": { "areaM2": 120, "coats": 1, "distanceKm": 0 },
-     "expected": { "net": 1350.0, "vat": 256.5, "gross": 1606.5 },
-     "confirmedBy": "Owner, said in the interview"
-   }
-   ```
-
-2. Commit. The pipeline turns red: 4 of 5 correct. The helper does not know the rule yet.
-3. Now teach it. In `site/quote.js`, replace the line that starts with `const labourCents` with:
-
-   ```js
-   const fullLabourCents = Math.round(areaM2 * RATE_PER_M2_CENTS * coats);
-   const labourCents = areaM2 > 100 ? Math.round(fullLabourCents * 0.9) : fullLabourCents;
-   ```
-
-4. Commit. 5 of 5 correct, and the new rule is live.
-
-With Claude Code you skip step 3: you say "make the new case pass" and Claude writes it.
-The case is what keeps Claude honest.
-
-## Step 6: the hook, with Claude Code
-
-This step needs Claude Code and Node.js on your laptop.
-
-1. Clone your repository and open it in Claude Code.
-2. Ask for a change, for example: "Add a rule: weekend jobs cost 20% more."
-3. Watch what happens. After every edit the hook runs the checks. If Claude tries to finish
-   while a check is red, the hook sends it back to work with the failure in front of it.
-4. Claude will ask you for a confirmed case, because `CLAUDE.md` tells it not to invent one.
-
-Run the checks yourself at any time:
-
-```
-node checks/all.mjs
+```bash
+npm install
+npm run demo      # production build, served on your network at http://<this-computer>:3000
+npm run dev       # development, also reachable on your network
+npm test          # engine + inbound SMS tests (14)
+node scripts/demo-check.mjs screenshots   # full two-device flow in a headless browser (server must be running)
 ```
 
-## Use it for your own business
+## The checks, the hook and the pipeline
 
-1. Replace the rules in `site/quote.js` and the page in `site/` with your own helper.
-2. Replace the cases in `cases/cases.json` with real cases from your business. Aim for five.
-   Each one needs an answer the business confirmed, and who confirmed it.
-3. The kit will not let the four painting cases vanish without a word. Say that you retired
-   them: replace the content of `cases/retired.json` with this.
+This repo started from the anti-slop starter kit (its full guide is in [`docs/anti-slop-kit.md`](docs/anti-slop-kit.md)). Nothing counts as done until the checks pass:
 
-   ```json
-   [
-     { "name": "Standard job: living room, two coats, nearby", "agreedBy": "Our team: sample case, not our business" },
-     { "name": "Small job: the minimum order applies", "agreedBy": "Our team: sample case, not our business" },
-     { "name": "Far away: travel is charged beyond 10 km", "agreedBy": "Our team: sample case, not our business" },
-     { "name": "Exactly at the free travel limit: no travel charge", "agreedBy": "Our team: sample case, not our business" }
-   ]
-   ```
+```bash
+node checks/all.mjs          # the kit's checks: self-test, real cases, confirmed answers, slop scan
+node tools/basic-ci.mjs      # secrets, .env files, file sizes, valid JSON (and the review check on a PR)
+npm test && npx tsc --noEmit && npm run lint   # the Clockout app: engine tests, types, lint
+```
 
-4. Keep the checks, the hook and the pipeline. Add checks; do not remove them.
-5. Fill in `PITCH.md` as you go.
+- **Hook** (`.claude/settings.json`): Claude Code runs `checks/all.mjs` after every edit and before it finishes, and is sent back to work while a check is red.
+- **Pipeline** (`.github/workflows/pipeline.yml`): runs the checks on every change and publishes `site/` to GitHub Pages only from `main` and only when they pass.
+- **App CI** (`.github/workflows/app.yml`): runs the app's tests, type check, lint and production build on every change.
+- **Pre-PR review** (`.claude/skills/pre-pr-review`): a fresh reviewer reads the diff and writes `REVIEW.md`. Basic CI refuses a pull request without a passing review of exactly that code.
 
-## What the checks refuse
+`site/` and `cases/` are the kit's sample helper (a painting-quote calculator). It is what GitHub Pages serves. The Clockout app is a Node server (live updates, SMS webhook, Claude), so it runs with `npm run demo` rather than on Pages.
 
-| Line in the output | What it means | What to do |
-| --- | --- | --- |
-| `WRONG` | A case gives a different answer from the one the business confirmed. | Fix the helper, not the case. |
-| `MOVED` | A confirmed answer changed with no new confirmation, or a case vanished. | Put it back, or say who confirmed the change. |
-| `SLOP` | Filler or an unfinished marker is on a page a customer sees. | Finish the text or remove it. |
-| `BROKEN` | A check was weakened or crashed. | Repair the check. A check that cannot fail proves nothing. |
+**Phone on the same Wi-Fi:** click the phone icon in the header, then **Open on a phone**, and scan the QR code. The first time the server starts, Windows asks whether Node.js may use the network. Allow it on **Private networks**, or other devices can't connect.
 
-## When something goes wrong
+**Claude:** uses `ANTHROPIC_API_KEY` or an `ant auth login` profile. Without one, drafting and the assistant show an error. Everything else still works.
 
-- **"cases/cases.json is not valid JSON"**: a comma is missing between two cases, or there is one
-  too many after the last one. The message gives the line.
-- **No run in the Actions tab**: click **Pipeline** on the left, then **Run workflow**.
-- **Go live stays grey**: the site is switched off. Do step 3. If **Pages** offers no
-  **GitHub Actions** source, the repository is private: make it public in **Settings**.
-- **Checks are red and you do not know why**: open the run, click **Checks**, then
-  **Run every check**. Every problem is one line that says what is wrong.
-- **The hook does nothing in Claude Code**: it needs Node.js. Run `node --version`. Then run
-  `node checks/all.mjs` yourself; the pipeline runs the same checks either way.
+## How it works
 
-## What this kit does not do
+```
+Browser(s) ──POST /api/actions──────────▶ ┌───────────────────────────┐
+           ◀──SSE /api/stream (snapshots)─ │  Server runtime           │
+Phone ─────POST /api/sms/inbound─────────▶ │  • one state, one queue    │
+           ◀──SSE /api/stream?view=phone── │  • scheduler (every 10 s)  │
+                                           │  • .data/state.json        │
+                                           └────────────┬──────────────┘
+                                                        ▼
+                                         Engine (src/engine, pure TS)
+                                         checks → send → retry → verify
+```
 
-- It does not call an AI model while the helper runs. If your helper does, keep the key off
-  the page and out of the repository.
-- The slop scan only finds known markers. It does not judge whether your text is good.
-- The cases only prove what they cover. A rule with no case is unchecked.
+- **Live sync.** All state lives on the server (`src/server/runtime.ts`). Every change is pushed to every open screen over Server-Sent Events, usually in well under a second.
+- **Real clock.** The scheduler checks every 10 seconds for appointments due a reminder. The demo clock starts at 7 PM today and runs forward in real time; switch to real time in Settings.
+- **Inbound SMS.** `POST /api/sms/inbound` accepts Twilio's form-encoded `From`/`Body` or JSON. Replies are understood as follows:
+  - YES: accept an open waitlist offer
+  - C: confirm the booking
+  - X: cancel the booking, which starts waitlist recovery
+  - STOP / START: withdraw or restore SMS consent
+  - Anything else goes to the owner.
+- **Never false success.**
+  - Each trigger has an idempotency key, and repeats are logged as duplicates.
+  - Failed sends retry with backoff using the same provider key.
+  - A run that was mid-way when the server stopped is flagged as interrupted after a restart.
+- **Claude** drafts automations and answers questions from a read-only snapshot built on the server. Drafts get safety checks added automatically and are never switched on without the owner.
 
-## Licence
+| Part | Status |
+|---|---|
+| Engine, scheduler, inbound SMS parsing, persistence, live sync | Real |
+| Claude drafting and assistant | Real API calls |
+| SMS delivery | **Mock provider** with a Twilio-shaped interface and switchable failure modes (Healthy / Flaky / Outage / Undelivered) |
+| Salon data | Sample data, reset from Settings |
 
-MIT. See `LICENSE`. Copy it, change it, use it for your own projects.
+## 2-minute pitch
+
+Before you start: run `npm run demo`, go to Settings and click **Reset all data**, then open `/phone` on a real phone using the QR code.
+
+1. **Dashboard.** "7 PM. Maya's done for the day." Point out the live clock, tomorrow's diary and the "Needs you" list.
+2. **Automations.** Click **Draft automation**. Claude creates two drafts with safety checks added. Click **Turn on both**. Within about 10 seconds, the scheduler texts every eligible customer, and the texts land on the real phone. Tom has opted out, so he's skipped. Daisy's number is invalid, so it's flagged in "Needs you".
+3. **On the phone**, as Sophie, tap **X**. The booking cancels on the big screen, and matching waitlist customers get offers. Imogen matches but has opted out, so she isn't texted.
+4. **On the phone**, as Lucy, tap **YES**. The slot turns green, and the dashboard shows **£95 recovered**.
+5. **Failure.** Set SMS to **Outage**, then click **Olivia texts "X"**. The run retries 3 times, turns red and alerts the owner; nothing is reported as done. Click **Replay event** and it's blocked as a duplicate. Switch back to Healthy and go to Activity, then **Retry safely**: delivered after one call.
+6. **Test lab: Run checks.** Close with: "Easy to set up. Works while you're home. And it proves every step."
+
+## Layout
+
+- `src/engine/`: workflow engine, verification, inbound SMS parsing, test scenarios (no React)
+- `src/server/`: runtime (state, queue, scheduler, persistence) and snapshot builders
+- `src/app/api/`: `stream` (SSE), `actions`, `sms/inbound`, `ai`, `meta`
+- `src/app/(app)/*`: owner app; each `page.tsx` renders a client `view.tsx`
+- `src/app/phone/`: standalone customer phone
+- `src/components/ui/`: shadcn/ui components; `src/components/app/`: app components (Motion for animation)
