@@ -8,6 +8,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { GeneratedSchema, NODE_CATALOG, lintWorkflow } from "@/engine/catalog";
 import { mutate, runtime } from "@/server/runtime";
 import { assistantSnapshot } from "@/server/assistantSnapshot";
+import { refuseCrossSite } from "@/server/guard";
 
 const MODEL = "claude-opus-5-5";
 const client = new Anthropic();
@@ -46,6 +47,8 @@ const Body = z.discriminatedUnion("mode", [
 ]);
 
 export async function POST(req: Request) {
+  const refused = refuseCrossSite(req, { json: true });
+  if (refused) return refused;
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: parsed.error.issues[0]?.message ?? "Invalid request" }, { status: 400 });
   const body = parsed.data;

@@ -23,7 +23,7 @@ await post("/api/actions", { action: "reset" });
 await post("/api/actions", { action: "settings", speed: 0.35 });
 
 await owner.goto(`${base}/dashboard`);
-await owner.getByText("Good evening").waitFor();
+await owner.getByText("Hello, Maya").waitFor();
 await phone.goto(`${base}/phone`);
 await phone.getByText("Live").waitFor();
 await shot(owner, "01-dashboard");

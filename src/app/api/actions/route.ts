@@ -2,7 +2,9 @@
 import { z } from "zod";
 import { RECIPES } from "@/engine/recipes";
 import { PHONE_RE } from "@/engine/runner";
-import { fireEvent, mutateNow, resetState, retry, setClock } from "@/server/runtime";
+import { findCustomerByPhone } from "@/engine/inbound";
+import { refuseCrossSite } from "@/server/guard";
+import { fireEvent, mutateNow, resetState, retry, runtime, setClock } from "@/server/runtime";
 
 const Action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("runSchedule") }),
@@ -26,6 +28,8 @@ const queued = () => Response.json({ queued: true }, { status: 202 });
 const background = (p: Promise<unknown>) => void p.catch(() => undefined);
 
 export async function POST(req: Request) {
+  const refused = refuseCrossSite(req, { json: true });
+  if (refused) return refused;
   const parsed = Action.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: parsed.error.issues[0]?.message ?? "Invalid action" }, { status: 400 });
   const a = parsed.data;
@@ -81,7 +85,12 @@ export async function POST(req: Request) {
       });
       return ok();
     }
-    case "updateCustomer":
+    case "updateCustomer": {
+      if (a.phone !== undefined) {
+        // Replies are matched to customers by number, so two customers must never share one.
+        const clash = findCustomerByPhone(runtime().state, a.phone);
+        if (clash && clash.id !== a.id) return Response.json({ error: `That number already belongs to ${clash.name}` }, { status: 409 });
+      }
       mutateNow((d) => {
         const c = d.customers.find((x) => x.id === a.id);
         if (!c) return;
@@ -90,5 +99,6 @@ export async function POST(req: Request) {
         if (a.phone !== undefined && PHONE_RE.test(c.phone) && c.notes?.startsWith("Phone")) c.notes = undefined;
       });
       return ok();
+    }
   }
 }

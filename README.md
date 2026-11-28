@@ -70,10 +70,10 @@ Phone ─────POST /api/sms/inbound─────────▶ │  �
 
 ## Known limits (read before showing it to anyone)
 
-- **No login.** Anyone who can reach the server can use the owner screens, `POST /api/actions` (including reset), `POST /api/sms/inbound` and `/phone`. The inbound webhook trusts the `From` number it is given, so it can be spoofed: with a real Twilio number you would verify Twilio's request signature first. The server listens on your whole network on purpose so a phone can connect. Use a network you trust, or your phone's hotspot.
+- **No login.** Other websites cannot drive the API from your browser (cross-site requests are refused), but anyone who can reach the server can use the owner screens, `POST /api/actions` (including reset), `POST /api/sms/inbound` and `/phone`. The inbound webhook trusts the `From` number it is given, so it can be spoofed: with a real Twilio number you would verify Twilio's request signature first. The server listens on your whole network on purpose so a phone can connect. Use a network you trust, or your phone's hotspot.
 - **SMS is a mock.** Nothing leaves this computer. "Delivered" means the mock said so.
 - **Sample data.** Customers, prices, the 6-month revenue history and the VIP flag (spend over £900) are made up for the demo.
-- **Reply matching is strict.** A text is only acted on when the whole message is YES, C, X, STOP or START (any case, punctuation ignored). Anything else, including "Can't wait for tomorrow", goes to the owner.
+- **Reply matching is strict.** A text is only acted on when the whole message is YES or Y, C or CONFIRM, X or CANCEL, STOP, STOPALL or UNSUBSCRIBE, or START or UNSTOP (any case; spaces and . , ! ? ignored). Anything else, including "Can't wait for tomorrow", goes to the owner.
 - **Not built:** Twilio, Square, Google Calendar and email integrations; VIP, reactivation, gift-card, invoice and rota recipes.
 
 ## 2-minute pitch
@@ -81,11 +81,11 @@ Phone ─────POST /api/sms/inbound─────────▶ │  �
 Before you start: run `npm run demo`, go to Settings and click **Reset all data**, then open `/phone` on a real phone using the QR code.
 
 1. **Dashboard.** "7 PM. Maya's done for the day." Point out the live clock, tomorrow's diary and the "Needs you" list.
-2. **Automations.** Click **Draft automation**. Claude creates two drafts with safety checks added. Click **Turn on both**. Within about 10 seconds, the scheduler texts every eligible customer, and the texts land on the real phone. Tom has opted out, so he's skipped. Daisy's number is invalid, so it's flagged in "Needs you".
+2. **Automations.** Click **Draft automation**. Claude creates two drafts with safety checks added. Click **Turn on both**. Within about 10 seconds, the scheduler texts every eligible customer, and the texts appear on the phone page. Tom has opted out, so he's skipped. Daisy's number is invalid, so it's flagged in "Needs you".
 3. **On the phone**, as Sophie, tap **X**. The booking cancels on the big screen, and matching waitlist customers get offers. Imogen matches but has opted out, so she isn't texted.
 4. **On the phone**, as Lucy, tap **YES**. The slot turns green, and the dashboard shows **£95 recovered**.
 5. **Failure.** Set SMS to **Outage**, then click **Olivia texts "X"**. The run retries 3 times, turns red and alerts the owner; nothing is reported as done. Click **Replay event** and it's blocked as a duplicate. Switch back to Healthy and go to Activity, then **Retry safely**: delivered after one call.
-6. **Test lab: Run checks.** Close with: "Easy to set up. Works while you're home. And it proves every step."
+6. **Test lab: Run checks.** Close with: "Easy to set up. Works while you're home. And every step is checked."
 
 ## Layout
 

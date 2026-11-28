@@ -428,7 +428,15 @@ async function acceptOffer(ctx: EngineCtx, offerId: string) {
   await step(0, () => patchStep(ctx, runId, 0, { status: "passed", detail: `Inbound SMS "YES" from ${cust.phone}` }));
   await step(1, () => {
     const o = ctx.get().offers.find((x) => x.id === offerId)!;
-    if (o.status === "sent") patchStep(ctx, runId, 1, { status: "passed", detail: `Offer ${offerId} is open` });
+    const live = ctx.get();
+    if (o.status === "sent" && !live.customers.find((x) => x.id === offer.customerId)?.smsConsent) {
+      patchStep(ctx, runId, 1, { status: "skipped", detail: "The customer has opted out of texts, so nothing is booked or sent" });
+      rc.stopped = { status: "skipped", reason: "Customer opted out of texts" };
+    } else if (o.status === "sent" && old.start <= live.now) {
+      patchStep(ctx, runId, 1, { status: "skipped", detail: "The slot has already started" });
+      ctx.update((d) => { d.offers.find((x) => x.id === offerId)!.status = "expired"; });
+      rc.stopped = { status: "skipped", reason: "The slot is in the past" };
+    } else if (o.status === "sent") patchStep(ctx, runId, 1, { status: "passed", detail: `Offer ${offerId} is open` });
     else {
       patchStep(ctx, runId, 1, { status: "skipped", detail: `Offer is ${o.status}` });
       rc.stopped = { status: "skipped", reason: `Offer already ${o.status}` };

@@ -14,9 +14,9 @@ export function findCustomerByPhone(d: DemoState, from: string) {
 }
 
 export function classify(body: string): Exclude<InboundIntent, "unknown_sender"> {
-  // The WHOLE message must be the keyword (ignoring case, spaces and punctuation). A sentence that merely
+  // The WHOLE message must be the keyword (ignoring case, spaces and . , ! ?). A sentence that merely
   // starts with one, like "Can't wait for tomorrow!", is a message for the owner and never an action.
-  const t = body.trim().toUpperCase().replace(/[^A-Z]/g, "");
+  const t = body.trim().toUpperCase().replace(/[s.,!?]/g, "");
   if (["STOP", "STOPALL", "UNSUBSCRIBE"].includes(t)) return "opt_out";
   if (["START", "UNSTOP"].includes(t)) return "opt_in";
   if (["YES", "Y"].includes(t)) return "accept_offer";

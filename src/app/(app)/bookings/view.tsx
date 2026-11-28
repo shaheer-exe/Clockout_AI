@@ -20,7 +20,7 @@ export default function Bookings() {
         <Card className="self-start">
           <CardHeader>
             <CardTitle>Waiting list</CardTitle>
-            <CardDescription>Offered in the order people joined</CardDescription>
+            <CardDescription>Earliest sign-ups are offered first</CardDescription>
           </CardHeader>
           <CardContent className="space-y-1">
             {waitlist.map((w, i) => {

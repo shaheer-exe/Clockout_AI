@@ -51,3 +51,6 @@ everything in it. It is verified differently from the quote helper:
   customers or live automations.
 - This Next.js version differs from older ones. Read the guide in `node_modules/next/dist/docs/`
   before changing routing or caching code (see `AGENTS.md`).
+- The prices, VIP threshold, offer limits and retry counts in the app are sample or default settings,
+  not rules the business confirmed. Do not present them as confirmed, and ask the owner before
+  changing what customers are told.
