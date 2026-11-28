@@ -69,10 +69,18 @@ function msgKey(template: string, slotOrBookingId: string, customerId: string) {
   return `${template}:${slotOrBookingId}:${customerId}`;
 }
 
+/** "today", "tomorrow" or the weekday and date, worked out from the booking and the current time. */
+function dayWord(startIso: string, nowIso: string) {
+  const days = Math.round((Date.parse(`${startIso.slice(0, 10)}T12:00`) - Date.parse(`${nowIso.slice(0, 10)}T12:00`)) / 86_400_000);
+  if (days === 0) return "today";
+  if (days === 1) return "tomorrow";
+  return new Date(startIso).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" });
+}
+
 function composeBody(d: DemoState, template: "reminder" | "offer" | "confirmation", t: Target, slot: Booking) {
   const { c, s, st } = names(d);
   const first = c(t.customerId).name.split(" ")[0];
-  const when = `tomorrow at ${fmtTime(slot.start)}`;
+  const when = `${dayWord(slot.start, d.now)} at ${fmtTime(slot.start)}`;
   if (template === "reminder")
     return `Hi ${first}, reminder: your ${s(slot.serviceId).name} with ${st(slot.staffId).name} at ${d.business.name} is ${when}. Reply C to confirm or X to cancel.`;
   if (template === "offer")
@@ -121,8 +129,7 @@ async function sendOne(
       setItems(ctx, runId, stepIdx, items);
       return false;
     }
-    const backoff = 2 ** attempt;
-    items[itemIdx] = { ...items[itemIdx], status: "retrying", detail: `HTTP ${res.httpStatus} ${res.error} · retrying in ${backoff}s with same idempotency key` };
+    items[itemIdx] = { ...items[itemIdx], status: "retrying", detail: `HTTP ${res.httpStatus} ${res.error} · retrying with the same idempotency key` };
     setItems(ctx, runId, stepIdx, items);
     await ctx.pace(500 * attempt);
   }
@@ -370,7 +377,12 @@ async function executeWorkflow(ctx: EngineCtx, wf: Workflow, trigger: string, ke
   for (let i = 0; i < wf.nodes.length; i++) {
     patchStep(ctx, runId, i, { status: "running" });
     await ctx.pace(250);
-    await handlers[wf.nodes[i].type](ctx, rc, wf.nodes[i], i);
+    try {
+      await handlers[wf.nodes[i].type](ctx, rc, wf.nodes[i], i);
+    } catch (e) {
+      patchStep(ctx, runId, i, { status: "failed", detail: `Unexpected error: ${String(e)}` });
+      rc.stopped = { status: "needs_attention", reason: `A step crashed (${String(e)}), so nothing was marked complete` };
+    }
     if (rc.stopped) break;
   }
   finishRun(ctx, rc, `Completed — ${rc.messageKeys.length} message(s) verified delivered`);
@@ -455,6 +467,7 @@ async function acceptOffer(ctx: EngineCtx, offerId: string) {
       ];
       const ok = items.every((i) => i.status === "verified");
       patchStep(ctx, runId, 4, { status: ok ? "verified" : "failed", items, detail: ok ? "Read-back checks passed" : "Booking verification failed" });
+      if (!ok) rc.stopped = { status: "needs_attention", reason: "The booking could not be verified, so the customer was not told they are booked" };
     });
   if (!rc.stopped) {
     const key = msgKey("confirmation", old.id, offer.customerId);

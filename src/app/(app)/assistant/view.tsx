@@ -47,7 +47,7 @@ export default function Assistant() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="Assistant" description="Ask about bookings, customers, revenue or tonight's automations. Answers come only from your live data; it can't send messages or change anything." />
+      <PageHeader title="Assistant" description="Ask about bookings, customers, revenue or tonight's automations. Answers come only from your live data; it can't send messages or change your bookings or customers." />
       <Card className="flex min-h-[520px] flex-col gap-0 py-0">
         <div className="max-h-[60vh] flex-1 space-y-4 overflow-y-auto p-5">
           {chat.length === 0 && (

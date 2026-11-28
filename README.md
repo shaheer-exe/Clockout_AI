@@ -68,6 +68,14 @@ Phone ─────POST /api/sms/inbound─────────▶ │  �
 | SMS delivery | **Mock provider** with a Twilio-shaped interface and switchable failure modes (Healthy / Flaky / Outage / Undelivered) |
 | Salon data | Sample data, reset from Settings |
 
+## Known limits (read before showing it to anyone)
+
+- **No login.** Anyone who can reach the server can use the owner screens, `POST /api/actions` (including reset), `POST /api/sms/inbound` and `/phone`. The inbound webhook trusts the `From` number it is given, so it can be spoofed: with a real Twilio number you would verify Twilio's request signature first. The server listens on your whole network on purpose so a phone can connect. Use a network you trust, or your phone's hotspot.
+- **SMS is a mock.** Nothing leaves this computer. "Delivered" means the mock said so.
+- **Sample data.** Customers, prices, the 6-month revenue history and the VIP flag (spend over £900) are made up for the demo.
+- **Reply matching is simple.** Only the first word of a text is read (YES, C, X, STOP, START). Anything else goes to the owner.
+- **Not built:** Twilio, Square, Google Calendar and email integrations; VIP, reactivation, gift-card, invoice and rota recipes.
+
 ## 2-minute pitch
 
 Before you start: run `npm run demo`, go to Settings and click **Reset all data**, then open `/phone` on a real phone using the QR code.

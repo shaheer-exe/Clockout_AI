@@ -16,10 +16,10 @@ const MODES: { id: SmsMode; label: string; desc: string }[] = [
 ];
 
 const OTHERS = [
-  { name: "Twilio", desc: "Real SMS. Implements the same provider interface as the mock; needs an account SID, auth token and number." },
-  { name: "Square", desc: "Sync bookings, customers and payments." },
-  { name: "Google Calendar", desc: "Two-way diary sync per stylist." },
-  { name: "SendGrid", desc: "Email for receipts and campaigns." },
+  { name: "Twilio", desc: "Not built. The mock follows Twilio's request and webhook shape, so a real provider can replace it later." },
+  { name: "Square", desc: "Planned: bookings, customers and payments." },
+  { name: "Google Calendar", desc: "Planned: diary sync per stylist." },
+  { name: "SendGrid", desc: "Planned: email for receipts and campaigns." },
 ];
 
 export default function Integrations() {
@@ -33,7 +33,7 @@ export default function Integrations() {
           <CardDescription>
             Stands in for Twilio: same request/response shape, idempotency keys and delivery receipts. Switch modes to see how the engine reacts. {data.provider.totalApiCalls} API calls so far.
           </CardDescription>
-          <CardAction><Badge variant="outline" className="text-success">Connected</Badge></CardAction>
+          <CardAction><Badge variant="outline" className="text-muted-foreground">Built-in mock</Badge></CardAction>
         </CardHeader>
         <CardContent className="grid grid-cols-4 gap-2">
           {MODES.map((m) => (
@@ -64,14 +64,13 @@ export default function Integrations() {
       <Card className="mb-4">
         <CardHeader>
           <CardTitle>Claude</CardTitle>
-          <CardDescription>Drafts automations and answers questions from a read-only snapshot. It has no way to send messages or edit data.</CardDescription>
-          <CardAction><Badge variant="outline" className="text-success">Connected</Badge></CardAction>
+          <CardDescription>Drafts automations and answers questions from a read-only snapshot. It can&apos;t send messages or change bookings and customers. Its only write is saving an inactive draft automation that you review and switch on. Needs Claude credentials on the server.</CardDescription>
         </CardHeader>
       </Card>
       <div className="grid grid-cols-2 gap-3">
         {OTHERS.map((o) => (
           <div key={o.name} className="rounded-lg border border-dashed p-4">
-            <div className="flex items-center justify-between text-sm font-medium">{o.name}<span className="text-xs font-normal text-muted-foreground">Not connected</span></div>
+            <div className="flex items-center justify-between text-sm font-medium">{o.name}<span className="text-xs font-normal text-muted-foreground">Not available</span></div>
             <p className="mt-1 text-xs text-muted-foreground">{o.desc}</p>
           </div>
         ))}

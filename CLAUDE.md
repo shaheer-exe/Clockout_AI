@@ -46,7 +46,8 @@ everything in it. It is verified differently from the quote helper:
   weaken that to make a scenario pass.
 - SMS goes through a mock provider (`src/engine/provider.ts`). It is labelled as a mock in the
   UI. Do not present it as real delivery.
-- Claude (`src/app/api/ai/route.ts`) may draft automations and answer questions. It must not
-  be given a way to send messages or change data.
+- Claude (`src/app/api/ai/route.ts`) may answer questions and have its validated output saved as an
+  inactive draft automation. It must not be given a way to send messages or change bookings,
+  customers or live automations.
 - This Next.js version differs from older ones. Read the guide in `node_modules/next/dist/docs/`
   before changing routing or caching code (see `AGENTS.md`).

@@ -59,7 +59,7 @@ export default function Settings() {
             <li>Failed sends retry with backoff using the same key, so the provider never sends twice.</li>
             <li>A run is complete only once delivery is confirmed; anything less alerts you.</li>
             <li>Work interrupted by a restart is flagged, never assumed finished.</li>
-            <li>Claude can draft automations and answer questions, but it can&apos;t take actions.</li>
+            <li>Claude can answer questions and save inactive draft automations. It can&apos;t send messages or change bookings and customers.</li>
           </ul>
         </CardContent>
       </Card>

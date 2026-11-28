@@ -22,7 +22,7 @@ export default function Analytics() {
 
   return (
     <div>
-      <PageHeader title="Analytics" description="Six months of salon history plus live numbers from the engine." />
+      <PageHeader title="Analytics" description="Six months of sample salon history (demo data) plus live numbers from the engine." />
       <div className="mb-4 grid grid-cols-4 gap-4">
         <Figure label="Revenue, 6 months" value={gbp(total)} />
         <Figure label="Lost to cancellations, 6 months" value={gbp(lost)} />

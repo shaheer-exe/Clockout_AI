@@ -76,7 +76,9 @@ export function lintWorkflow(g: Generated["workflows"][number], idx: number, now
     out.splice(sendIdx + 1, 0, { id: "", type: "verify.delivery", label: "Verify delivery" });
     fixes.push("Added delivery verification after send");
   }
-  if (trigger.type === "trigger.before_appointment" && !trigger.hours) trigger.hours = 24;
+  // The model can return any number. Keep the lead time and the recipient limit sensible.
+  if (trigger.type === "trigger.before_appointment") trigger.hours = Math.min(168, Math.max(1, Math.round(trigger.hours ?? 24)));
+  for (const n of out) if (n.type === "find.waitlist_matches") n.max = Math.min(5, Math.max(1, Math.round(n.max ?? 3)));
   return {
     workflow: {
       id: `wf_ai_${Date.now().toString(36)}_${idx}`,
