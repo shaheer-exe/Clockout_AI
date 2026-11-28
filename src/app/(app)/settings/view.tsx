@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { PageHeader } from "@/components/app/page-header";
 import { act, useData } from "@/components/app/live";
+import { STATIC_DEMO } from "@/lib/static-demo";
 
 export default function Settings() {
   const data = useData();
@@ -66,7 +67,7 @@ export default function Settings() {
       <Card>
         <CardHeader>
           <CardTitle>Demo data</CardTitle>
-          <CardDescription>Salon data is sample data, stored on this server in <code>.data/state.json</code>.</CardDescription>
+          <CardDescription>Salon data is sample data, {STATIC_DEMO ? "stored in this browser only." : <>stored on this server in <code>.data/state.json</code>.</>}</CardDescription>
         </CardHeader>
         <CardContent>
           <Dialog>

@@ -20,6 +20,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { act, sendInboundSms, useClock, useData, useLive } from "./live";
 import { PhoneView } from "./phone-view";
 import { cn } from "@/lib/utils";
+import { STATIC_DEMO } from "@/lib/static-demo";
 import { BRAND } from "@/lib/brand";
 import type { SmsMode } from "@/engine/types";
 
@@ -101,7 +102,7 @@ function Shell({ children }: { children: ReactNode }) {
                 className="flex shrink-0 flex-col overflow-hidden border-l bg-sidebar">
                 <div className="flex h-11 shrink-0 items-center justify-between border-b px-3">
                   <span className="text-sm font-medium">Customer phone</span>
-                  <PhoneQrDialog />
+                  {!STATIC_DEMO && <PhoneQrDialog />}
                 </div>
                 <PhoneView className="min-h-0 flex-1" data={data} selected={phoneCustomer} onSelect={setPhoneCustomer} />
               </motion.aside>
@@ -138,6 +139,12 @@ function Header({ phoneOpen, onTogglePhone }: { phoneOpen: boolean; onTogglePhon
             <span className="text-muted-foreground">{now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}</span>
             <span className="font-mono tabular">{now.toLocaleTimeString("en-GB")}</span>
             {shifted && <Badge variant="outline" className="text-muted-foreground">demo clock</Badge>}
+            {STATIC_DEMO && (
+              <Tooltip>
+                <TooltipTrigger asChild><Badge variant="outline" className="border-primary/40 text-primary">Browser demo</Badge></TooltipTrigger>
+                <TooltipContent className="max-w-64">Everything runs inside this page and is saved in this browser. Texts are mock, and Claude drafting is off. Run the app locally for the full version.</TooltipContent>
+              </Tooltip>
+            )}
           </div>
         </TooltipTrigger>
         <TooltipContent>{shifted ? "Clock started at 7 PM for the demo and runs in real time. Change in Settings." : "Real time"}</TooltipContent>

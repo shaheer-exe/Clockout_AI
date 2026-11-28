@@ -1,6 +1,7 @@
 name: App CI
 
-# Checks the Clockout app itself: engine tests, types, lint and a production build.
+# Checks the Clockout app itself: engine tests, types, lint, a production build, and the browser-only demo
+# that GitHub Pages serves (built as static files and driven in a real browser).
 
 on:
   pull_request:
@@ -13,9 +14,9 @@ permissions:
 
 jobs:
   app:
-    name: App tests, types, lint and build
+    name: App tests, types, lint, build and browser demo
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,3 +32,9 @@ jobs:
         run: npm run lint
       - name: Production build
         run: npm run build
+      - name: Build the browser demo
+        run: node scripts/build-static.mjs "/${{ github.event.repository.name }}"
+      - name: Check the browser demo works as static files
+        run: |
+          npx playwright install --with-deps chromium
+          node scripts/static-check.mjs screenshots "/${{ github.event.repository.name }}"

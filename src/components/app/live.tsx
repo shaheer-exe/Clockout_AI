@@ -2,8 +2,9 @@
 // Live connection to the server. One EventSource per tab; every server change arrives as a fresh snapshot.
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
+import "@/static/install";
 import type { FullSnapshot, PhoneSnapshot, PublicState } from "@/lib/live-types";
-import type { ActionInput } from "@/app/api/actions/route";
+import type { ActionInput } from "@/runtime/actions";
 
 type Status = "connecting" | "live" | "reconnecting";
 
