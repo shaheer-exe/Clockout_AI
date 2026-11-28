@@ -33,3 +33,24 @@ Run it yourself before you say you are finished. A hook runs it too.
 - `checks/` holds the checks. `checks/all.mjs` runs all of them: a self-test, the real cases,
   a comparison with the last saved cases, and the slop scan.
 - `.claude/settings.json` wires the hook. `.github/workflows/pipeline.yml` is the pipeline.
+
+## The Clockout app
+
+The repository also holds the Clockout app (Next.js, TypeScript). The rules above apply to
+everything in it. It is verified differently from the quote helper:
+
+- Run `npm test`, `npx tsc --noEmit` and `npm run lint` as well as `node checks/all.mjs`.
+  The engine tests in `tests/` and the scenarios in `src/engine/scenarios.ts` are its cases.
+- `src/engine/` is the workflow engine and verification. It has no React code. A run may only
+  be `succeeded` when every check passed and every text is confirmed delivered. Do not
+  weaken that to make a scenario pass.
+- SMS goes through a mock provider (`src/engine/provider.ts`). It is labelled as a mock in the
+  UI. Do not present it as real delivery.
+- Claude (`src/app/api/ai/route.ts`) may answer questions and have its validated output saved as an
+  inactive draft automation. It must not be given a way to send messages or change bookings,
+  customers or live automations.
+- This Next.js version differs from older ones. Read the guide in `node_modules/next/dist/docs/`
+  before changing routing or caching code (see `AGENTS.md`).
+- The prices, VIP threshold, offer limits and retry counts in the app are sample or default settings,
+  not rules the business confirmed. Do not present them as confirmed, and ask the owner before
+  changing what customers are told.
