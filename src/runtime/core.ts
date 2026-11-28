@@ -52,17 +52,23 @@ export function createCore(opts: CoreOptions) {
   };
 
   function loadState(): DemoState {
-    const saved = opts.load();
-    if (!saved || !saved.settings || !saved.customers) return freshState();
-    // Anything that was mid-flight when this stopped is NOT done. Say so.
-    for (const r of saved.runs) {
-      if (r.status === "running") {
-        r.status = "needs_attention";
-        r.summary = `Interrupted by ${opts.where} before its checks finished, so it is not marked complete`;
-        for (const st of r.steps) if (st.status === "running" || st.status === "pending") st.status = "skipped";
+    try {
+      const saved = opts.load();
+      if (!saved || !saved.settings || !Array.isArray(saved.customers) || !Array.isArray(saved.runs)) return freshState();
+      // Anything that was mid-flight when this stopped is NOT done. Say so.
+      for (const r of saved.runs) {
+        if (r.status === "running") {
+          r.status = "needs_attention";
+          r.summary = `Interrupted by ${opts.where} before its checks finished, so it is not marked complete`;
+          for (const st of r.steps) if (st.status === "running" || st.status === "pending") st.status = "skipped";
+        }
       }
+      return saved;
+    } catch (e) {
+      // Saved data that cannot be used must never stop the app from starting.
+      log("saved state could not be used, starting fresh", e);
+      return freshState();
     }
-    return saved;
   }
 
   function changed() {

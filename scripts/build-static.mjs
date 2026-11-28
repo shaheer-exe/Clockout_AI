@@ -2,7 +2,8 @@
 //   node scripts/build-static.mjs [basePath]      e.g.  node scripts/build-static.mjs /NBG-Start_Hackathon
 // A static export cannot contain API routes, and it cannot use the Cache Components feature that the pages'
 // `export const instant = false` line belongs to. So for the build only, src/app/api is moved aside and that line is
-// removed from each page; both are always put back afterwards.
+// removed from each page. Both are put back when the build ends, fails, or is interrupted (Ctrl-C, terminate).
+// It also clears ./out and ./.next, so stop a running dev or production server first.
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -18,12 +19,43 @@ function pages(dir) {
   );
 }
 
-if (existsSync(aside)) throw new Error(`${aside} already exists. A previous static build was interrupted: move it back to ${api} first.`);
+if (existsSync(aside)) {
+  throw new Error(
+    `${aside} already exists, so an earlier static build was killed before it could clean up. Put things back first:\n` +
+      `  move ${aside} to ${api}, then run: git checkout -- "src/app/**/page.tsx"`,
+  );
+}
 rmSync("out", { recursive: true, force: true });
 rmSync(".next", { recursive: true, force: true }); // stale generated types from a dev server would still point at the API routes
 
-renameSync(api, aside);
 const original = new Map();
+let restored = false;
+function restore() {
+  if (restored) return;
+  restored = true;
+  const problems = [];
+  for (const [file, text] of original) {
+    try {
+      writeFileSync(file, text);
+    } catch (e) {
+      problems.push(`${file}: ${e.message}`);
+    }
+  }
+  try {
+    if (existsSync(aside)) renameSync(aside, api);
+  } catch (e) {
+    problems.push(`${aside} -> ${api}: ${e.message}`);
+  }
+  if (problems.length) console.error(`Could not put everything back. Fix by hand:\n  ${problems.join("\n  ")}`);
+}
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
+  process.on(signal, () => {
+    restore();
+    process.exit(130);
+  });
+}
+
+renameSync(api, aside);
 let status = 1;
 try {
   for (const file of pages("src/app")) {
@@ -40,8 +72,7 @@ try {
   });
   status = result.status ?? 1;
 } finally {
-  for (const [file, text] of original) writeFileSync(file, text);
-  renameSync(aside, api);
+  restore();
 }
 if (status === 0 && !existsSync("out/index.html")) {
   console.error("The build finished but out/index.html is missing.");

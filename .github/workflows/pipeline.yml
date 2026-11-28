@@ -82,6 +82,12 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # The app that goes live must pass its own tests, types and lint first, not only the kit's checks above.
+      - name: Test the Clockout app
+        run: |
+          npm test
+          npx tsc --noEmit
+          npm run lint
       # Clockout needs a server, which GitHub Pages does not have. So the page published here is a browser-only
       # build: the same engine runs inside the page. It is only published if it passes its own check below.
       - name: Build the Clockout browser demo
