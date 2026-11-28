@@ -69,7 +69,7 @@ export default function Integrations() {
       <Card className="mb-4">
         <CardHeader>
           <CardTitle>Claude</CardTitle>
-          <CardDescription>Drafts automations and answers questions from a read-only snapshot. It can&apos;t send messages or change bookings and customers. Its only write is saving an inactive draft automation that you review and switch on. {STATIC_DEMO ? " Switched off in the browser demo." : " Needs Claude credentials on the server."}</CardDescription>
+          <CardDescription>Drafts automations and answers questions from a read-only snapshot. It can&apos;t send messages or change bookings and customers. Its only write is saving an inactive draft automation that you review and switch on. {STATIC_DEMO ? "Switched off in the browser demo." : "Needs Claude credentials on the server."}</CardDescription>
         </CardHeader>
       </Card>
       <div className="grid grid-cols-2 gap-3">

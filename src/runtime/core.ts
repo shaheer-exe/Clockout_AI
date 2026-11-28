@@ -1,5 +1,5 @@
 // The runtime core: one state, one serialized job queue, a background scheduler and change notification.
-// It has no Node or browser APIs in it. The server wraps it with file storage (src/server/runtime.ts);
+// It uses no Node-only or browser-only APIs (only timers). The server wraps it with file storage (src/server/runtime.ts);
 // the browser-only demo wraps it with localStorage (src/static/backend.ts).
 import { createSeed } from "@/engine/seed";
 import { dispatch, retryRun, type EngineCtx } from "@/engine/runner";

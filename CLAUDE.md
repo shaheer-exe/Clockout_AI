@@ -54,3 +54,7 @@ everything in it. It is verified differently from the quote helper:
 - The prices, VIP threshold, offer limits and retry counts in the app are sample or default settings,
   not rules the business confirmed. Do not present them as confirmed, and ask the owner before
   changing what customers are told.
+- `src/runtime/` is the runtime core, owner actions and snapshots. It is shared by the server
+  (`src/server/`) and the browser-only build (`src/static/`), so a change there affects both.
+- GitHub Pages serves a browser-only build of the app (`node scripts/build-static.mjs`, checked by
+  `node scripts/static-check.mjs`). Keep that check passing; the pipeline publishes it only if it does.

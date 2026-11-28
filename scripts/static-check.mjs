@@ -1,5 +1,6 @@
 // Checks the browser-only build the way GitHub Pages serves it: static files under a sub-path, no server.
-//   node scripts/static-check.mjs [outDir] [basePath]     (build first: node scripts/build-static.mjs /NBG-Start_Hackathon)
+//   node scripts/static-check.mjs [screenshotsDir] [basePath]     serves ./out; basePath defaults to /NBG-Start_Hackathon
+//   (build first, with the same base path: node scripts/build-static.mjs /NBG-Start_Hackathon)
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, normalize } from "node:path";

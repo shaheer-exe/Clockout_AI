@@ -2,7 +2,9 @@
 //   node scripts/build-static.mjs [basePath]      e.g.  node scripts/build-static.mjs /NBG-Start_Hackathon
 // A static export cannot contain API routes, and it cannot use the Cache Components feature that the pages'
 // `export const instant = false` line belongs to. So for the build only, src/app/api is moved aside and that line is
-// removed from each page. Both are put back when the build ends, fails, or is interrupted (Ctrl-C, terminate).
+// removed from each page. Both are put back when the build ends or fails, and when you press Ctrl-C in a terminal.
+// A kill aimed only at this process (or a hard kill, crash or closed window) cannot be caught: the next run then
+// refuses to start and says how to put things back.
 // It also clears ./out and ./.next, so stop a running dev or production server first.
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";

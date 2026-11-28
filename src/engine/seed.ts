@@ -39,7 +39,8 @@ export const STAFF: Staff[] = [
 ];
 
 function phoneFor(i: number) {
-  return `+44 7700 9${String(100 + i * 37).padStart(5, "0").slice(0, 5)}`;
+  // 07700 900000 to 900999 is the range the UK regulator reserves for TV and fiction, so no sample number can be a real person's.
+  return `+44 7700 900${String(100 + i * 29).padStart(3, "0")}`;
 }
 
 export function createSeed(now: string = DEMO_NOW): DemoState {
