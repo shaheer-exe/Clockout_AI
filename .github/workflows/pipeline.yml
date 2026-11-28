@@ -66,7 +66,7 @@ jobs:
     needs: [check, site]
     if: needs.site.outputs.enabled == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
       pages: write
@@ -77,8 +77,33 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # The app that goes live must pass its own tests, types and lint first, not only the kit's checks above.
+      - name: Test the Clockout app
+        run: |
+          npm test
+          npx tsc --noEmit
+          npm run lint
+      # Clockout needs a server, which GitHub Pages does not have. So the page published here is a browser-only
+      # build: the same engine runs inside the page. It is only published if it passes its own check below.
+      - name: Build the Clockout browser demo
+        run: node scripts/build-static.mjs "/${{ github.event.repository.name }}"
+      - name: Check the browser demo works as static files
+        run: |
+          npx playwright install --with-deps chromium
+          node scripts/static-check.mjs screenshots "/${{ github.event.repository.name }}"
+      - name: Put the pieces together
+        run: |
+          mkdir dist
+          cp -R out/. dist/
+          mkdir dist/quote-helper
+          cp -R site/. dist/quote-helper/
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: site
+          path: dist
       - id: deployment
         uses: actions/deploy-pages@v4

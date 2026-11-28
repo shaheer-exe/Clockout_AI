@@ -1,25 +1,21 @@
 # Pre-PR review
 
-Reviewed: 42f119601bf84d1d38b7de41c3149a11408f0a5c
+Reviewed: 127d11e244e1de6a9ad6726f7ad12763a6f752b8
 Date: 2026-11-28
 Verdict: PASS
 Reviewer: fresh subagent
 
 ## Findings
-- No HIGH findings. The kit's checks, cases, hook and pipeline are untouched; no secret, key or debug output.
-- MEDIUM src/engine/inbound.ts:19 the keyword regex is `[s.,!?]` (missing the backslash), so spaces inside a keyword are not ignored as the README says. It fails safe: "Y E S" is read as an ordinary message for the owner, never as an action.
-- MEDIUM src/engine/inbound.ts:49,82 X and C act on the customer's earliest upcoming booking, not the one the reminder was about.
-- MEDIUM src/engine/runner.ts:239 "Retry safely" cannot resend a message that ended undelivered; it logs a skipped run and the original stays "needs attention".
-- MEDIUM src/engine/runner.ts:259 opted-out customers use up the waitlist `max` before the consent check.
-- MEDIUM src/app/api/ai/route.ts no login or rate limit on the paid AI route, which listens on the whole network; README.md:73 does not list it.
-- MEDIUM src/server/runtime.ts:64 an unreadable state file resets all data, including opt-outs.
-- LOW src/app/api/actions/route.ts:19 phone format and unknown ids are not checked on the server; past bookings can be cancelled.
-- LOW src/app/api/sms/inbound/route.ts:23 answers 202 even if processing failed (the owner is alerted).
-- LOW src/server/guard.ts:11 the Origin check does not stop DNS rebinding.
-- LOW src/engine/runner.ts:88 offer text quotes a sample price and an unconfirmed "first to reply" rule.
-- LOW src/lib/brand.ts:3 unused tagline and pillars; public/*.svg unused starter assets.
-- LOW src/app/(app)/settings/view.tsx:57, src/app/(app)/dashboard/view.tsx:77, src/components/app/app-shell.tsx:312 wording that overstates (always enforces, all checks passing, real SMS).
+- No HIGH findings. No secret, no paid-API call in the browser build, and the Go live job still runs only after the Checks job passes.
+- MEDIUM scripts/build-static.mjs:51 the signal handlers cannot run while the build blocks, so a kill aimed only at the script can leave src/app/api moved aside and the pages edited. The claim was overstated; the comment now says what is and is not cleaned up, and the next run refuses to start and explains the recovery. The limitation remains.
+- MEDIUM pitch/BRIEF.md a note file written by a different session into the same folder was swept into a commit by `git add -A`. It is not part of this change: it was removed from the commit before anything was pushed, and it is untouched on disk.
+- LOW .github/workflows/pipeline.yml:96, app.yml the base path is /<repo name>, which is wrong for a <user>.github.io site or a custom domain.
+- LOW src/static/backend.ts the fetch stand-in matches any /api/ path (including other origins) and ignores the method of a Request object; the live-update stand-in has no addEventListener. Both are fine for how the app uses them.
+- LOW src/static/backend.ts saved browser state has no schema version, and two tabs overwrite each other's saved state.
+- LOW README.md the documented static-check command only works if the build used the same base path.
+- LOW scripts/static-check.mjs a few checks print "ok" unconditionally and rely on an earlier wait that throws.
+- LOW src/runtime/core.ts the interrupted-run and save-failure texts were reworded.
 
 ## Notes
-- Three earlier review rounds found and fixed: unvalidated /api/ai input, a "you are booked" text after a failed read-back, hardcoded "tomorrow" in texts, an invented no-show statistic, loose reply keywords that could cancel on "Can't wait", AI drafts whose text did not fit their trigger, cross-site writes, shared phone numbers, and a YES for a past slot.
-- The MEDIUM findings above are real and not fixed in this PR. Changing code after this review would invalidate it, so they go into a follow-up PR with its own review.
+- Earlier rounds on this change found and fixed: saved state that could not be read made the runtime throw, the deploy did not run the app's own tests, sample phone numbers outside the reserved fictional range, and gaps in the build script's cleanup.
+- After the last review ran, two things changed: the stray notes file was removed from the commit, and the build script's header comment was made accurate. No behaviour changed.

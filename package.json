@@ -14,7 +14,8 @@
     "cases": "node checks/run-cases.mjs",
     "scan": "node checks/slop-scan.mjs",
     "self-test": "node checks/self-test.mjs",
-    "goalposts": "node checks/goalposts.mjs"
+    "goalposts": "node checks/goalposts.mjs",
+    "build:static": "node scripts/build-static.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

@@ -10,6 +10,7 @@ npm run demo      # production build, served on your network at http://<this-com
 npm run dev       # development, also reachable on your network
 npm test          # engine, inbound SMS and wording tests
 node scripts/demo-check.mjs screenshots   # full two-device flow in a headless browser (server must be running)
+npx playwright install chromium           # once, before either browser script
 ```
 
 ## The checks, the hook and the pipeline
@@ -23,11 +24,24 @@ npm test && npx tsc --noEmit && npm run lint   # the Clockout app: engine tests,
 ```
 
 - **Hook** (`.claude/settings.json`): Claude Code runs `checks/all.mjs` after every edit and before it finishes, and is sent back to work while a check is red.
-- **Pipeline** (`.github/workflows/pipeline.yml`): runs the checks on every change and publishes `site/` to GitHub Pages only from `main` and only when they pass.
-- **App CI** (`.github/workflows/app.yml`): runs the app's tests, type check, lint and production build on every change.
+- **Pipeline** (`.github/workflows/pipeline.yml`): runs the checks on every change and publishes to GitHub Pages only from `main` and only when they pass. It builds the Clockout browser demo, drives it in a real browser, and publishes it only if that check passes.
+- **App CI** (`.github/workflows/app.yml`): runs the app's tests, type check, lint and production build on every change, and builds and checks the browser demo.
 - **Pre-PR review** (`.claude/skills/pre-pr-review`): a fresh reviewer reads the diff and writes `REVIEW.md`. Basic CI refuses a pull request without a passing review of exactly that code.
 
-`site/` and `cases/` are the kit's sample helper (a painting-quote calculator). It is what GitHub Pages serves. The Clockout app is a Node server (live updates, SMS webhook, Claude), so it runs with `npm run demo` rather than on Pages.
+## Two ways to run Clockout
+
+| | Full app (`npm run demo`) | Browser demo (GitHub Pages) |
+|---|---|---|
+| Where the engine runs | On the server | Inside the page |
+| Data | `.data/state.json` on the server | This browser (localStorage) |
+| Live updates | To every screen, on any device | One page only |
+| Phone on a real handset (`/phone`, QR code) | Yes | No |
+| Inbound SMS webhook | Yes | No (replies typed in the phone panel use the same code) |
+| Claude drafting and the assistant | Yes, with credentials | Off (it needs a server and a key) |
+
+The Pages site is at `https://<your-user>.github.io/<repo>/`. Build it yourself with `npm run build:static` (give it your base path, for example `node scripts/build-static.mjs /NBG-Start_Hackathon`) and check it with `node scripts/static-check.mjs`.
+
+`site/` and `cases/` are the kit's sample helper (a painting-quote calculator). The pipeline publishes it under `/quote-helper/` on the same Pages site.
 
 **Phone on the same Wi-Fi:** click the phone icon in the header, then **Open on a phone**, and scan the QR code. The first time the server starts, Windows asks whether Node.js may use the network. Allow it on **Private networks**, or other devices can't connect.
 

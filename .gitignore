@@ -48,3 +48,6 @@ next-env.d.ts
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# leftover from an interrupted static build
+/.static-build-api

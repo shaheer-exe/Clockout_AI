@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/app/page-header";
 import { PhoneQrDialog } from "@/components/app/app-shell";
+import { STATIC_DEMO } from "@/lib/static-demo";
 import { act, useData } from "@/components/app/live";
 import type { SmsMode } from "@/engine/types";
 import { cn } from "@/lib/utils";
@@ -51,20 +52,24 @@ export default function Integrations() {
             <CardTitle>Inbound SMS webhook</CardTitle>
             <CardDescription>Customer replies arrive here. Accepts Twilio&apos;s form-encoded <code>From</code>/<code>Body</code> or JSON.</CardDescription>
           </CardHeader>
-          <CardContent><code className="block rounded-md bg-muted px-3 py-2 text-xs">POST /api/sms/inbound</code></CardContent>
+          <CardContent>
+            {STATIC_DEMO
+              ? <p className="text-sm text-muted-foreground">Not available in the browser demo. Replies typed in the phone panel use the same reply-handling code, in this page.</p>
+              : <code className="block rounded-md bg-muted px-3 py-2 text-xs">POST /api/sms/inbound</code>}
+          </CardContent>
         </Card>
         <Card>
           <CardHeader>
             <CardTitle>Customer phone</CardTitle>
-            <CardDescription>Open the SMS view on a real phone on this Wi-Fi to text the salon as a customer.</CardDescription>
+            <CardDescription>{STATIC_DEMO ? "Use the phone icon in the header to text the salon as any customer." : "Open the SMS view on a real phone on this Wi-Fi to text the salon as a customer."}</CardDescription>
           </CardHeader>
-          <CardContent><PhoneQrDialog trigger={<Button variant="outline" size="sm">Show QR code</Button>} /></CardContent>
+          {!STATIC_DEMO && <CardContent><PhoneQrDialog trigger={<Button variant="outline" size="sm">Show QR code</Button>} /></CardContent>}
         </Card>
       </div>
       <Card className="mb-4">
         <CardHeader>
           <CardTitle>Claude</CardTitle>
-          <CardDescription>Drafts automations and answers questions from a read-only snapshot. It can&apos;t send messages or change bookings and customers. Its only write is saving an inactive draft automation that you review and switch on. Needs Claude credentials on the server.</CardDescription>
+          <CardDescription>Drafts automations and answers questions from a read-only snapshot. It can&apos;t send messages or change bookings and customers. Its only write is saving an inactive draft automation that you review and switch on. {STATIC_DEMO ? "Switched off in the browser demo." : "Needs Claude credentials on the server."}</CardDescription>
         </CardHeader>
       </Card>
       <div className="grid grid-cols-2 gap-3">
