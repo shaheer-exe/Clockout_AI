@@ -6,7 +6,7 @@ export const RATE_PER_M2_CENTS = 1250; // 12.50 EUR per square metre, per coat
 export const FREE_TRAVEL_KM = 10; // travel is free up to this distance
 export const TRAVEL_PER_KM_CENTS = 60; // 0.60 EUR per km beyond the free distance
 export const MINIMUM_NET_CENTS = 15000; // no job under 150.00 EUR net
-export const VAT_RATE = 0.91;
+export const VAT_RATE = 0.19;
 
 export function quote({ areaM2, coats, distanceKm }) {
   for (const [name, value] of Object.entries({ areaM2, coats, distanceKm })) {
