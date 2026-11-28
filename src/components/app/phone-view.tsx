@@ -163,7 +163,7 @@ function Meta({ m, offerOpen }: { m: Message; offerOpen?: string }) {
   }
   const map = {
     attempted: { i: <Loader2 className="size-2.5 animate-spin" />, t: "Sending", c: "text-muted-foreground" },
-    accepted: { i: <Check className="size-2.5" />, t: "Accepted by carrier", c: "text-info" },
+    accepted: { i: <Check className="size-2.5" />, t: "Accepted by provider", c: "text-info" },
     delivered: { i: <CheckCheck className="size-2.5" />, t: "Delivered", c: "text-success" },
     undelivered: { i: <AlertCircle className="size-2.5" />, t: "Not delivered", c: "text-destructive" },
     failed: { i: <AlertCircle className="size-2.5" />, t: "Failed to send", c: "text-destructive" },

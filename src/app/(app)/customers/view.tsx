@@ -69,7 +69,7 @@ export default function Customers() {
                     <div className="flex items-center gap-2.5">
                       <Initials name={c.name} className="size-7" />
                       <div>
-                        <div className="flex items-center gap-1.5 font-medium">{c.name}{c.vip && <Badge variant="outline" className="border-primary/30 text-primary">VIP</Badge>}</div>
+                        <div className="flex items-center gap-1.5 font-medium">{c.name}{c.vip && <Badge variant="outline" className="border-primary/30 text-primary" title="Sample data: spend over £900">VIP</Badge>}</div>
                         {c.notes && <div className="text-xs text-muted-foreground">{c.notes}</div>}
                       </div>
                     </div>

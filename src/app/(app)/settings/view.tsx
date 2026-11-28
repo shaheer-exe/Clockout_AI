@@ -54,7 +54,7 @@ export default function Settings() {
         </CardHeader>
         <CardContent>
           <ul className="list-disc space-y-1.5 pl-5 text-sm text-muted-foreground">
-            <li>No text without SMS consent and a valid UK mobile number. Replying STOP withdraws consent immediately.</li>
+            <li>Reminders and offers go only to customers who allow texts and have a valid UK mobile number. Replying STOP withdraws consent immediately.</li>
             <li>Every trigger has an idempotency key; repeats are logged and ignored.</li>
             <li>Failed sends retry with backoff using the same key, so the provider never sends twice.</li>
             <li>A run is complete only once delivery is confirmed; anything less alerts you.</li>

@@ -13,7 +13,8 @@ const phoneOf = (ctx: ReturnType<typeof setup>, id: string) => ctx.state.custome
 
 describe("inbound SMS", () => {
   it("classifies common replies", () => {
-    expect(classify("yes please!")).toBe("accept_offer");
+    expect(classify("yes!")).toBe("accept_offer");
+    expect(classify("yes please!")).toBe("unrecognised");
     expect(classify(" Y ")).toBe("accept_offer");
     expect(classify("c")).toBe("confirm");
     expect(classify("X")).toBe("cancel");

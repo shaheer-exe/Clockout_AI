@@ -237,7 +237,7 @@ const handlers: Record<WfNode["type"], Handler> = {
     for (const t of rc.targets) {
       const key = msgKey(template, rc.bookingId!, t.customerId);
       const prior = d.messages.find((m) => m.idempotencyKey === key && m.direction === "out" && m.status !== "failed");
-      if (prior) items.push({ label: c(t.customerId).name, status: "skipped", detail: `Already sent (${prior.providerId ?? prior.id}) — duplicate prevented` });
+      if (prior) items.push({ label: c(t.customerId).name, status: "skipped", detail: `Already sent (${prior.providerId ?? prior.id}, ${prior.status}) — not sent again` });
       else {
         items.push({ label: c(t.customerId).name, status: "passed", detail: "No prior message for this booking" });
         keep.push(t);
@@ -397,8 +397,8 @@ const ACCEPT_WF: Pick<Workflow, "id" | "name" | "nodes"> = {
     { id: "a1", type: "trigger.booking_cancelled", label: "Customer replied YES" },
     { id: "a2", type: "check.booking_active", label: "Offer still valid" },
     { id: "a3", type: "check.booking_active", label: "Slot still free (no double-booking)" },
-    { id: "a4", type: "action.send_sms", label: "Book slot in calendar" },
-    { id: "a5", type: "verify.delivery", label: "Verify booking persisted" },
+    { id: "a4", type: "action.send_sms", label: "Book the slot" },
+    { id: "a5", type: "verify.delivery", label: "Check the booking" },
     { id: "a6", type: "action.send_sms", label: "Send confirmation SMS" },
     { id: "a7", type: "verify.delivery", label: "Verify delivery" },
   ],
@@ -416,7 +416,12 @@ async function acceptOffer(ctx: EngineCtx, offerId: string) {
   const step = async (i: number, fn: () => Promise<void> | void) => {
     patchStep(ctx, runId, i, { status: "running" });
     await ctx.pace(300);
-    await fn();
+    try {
+      await fn();
+    } catch (e) {
+      patchStep(ctx, runId, i, { status: "failed", detail: `Unexpected error: ${String(e)}` });
+      rc.stopped = { status: "needs_attention", reason: `A step crashed (${String(e)}), so nothing was marked complete` };
+    }
   };
   const old = d0.bookings.find((b) => b.id === offer.cancelledBookingId)!;
 

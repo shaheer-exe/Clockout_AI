@@ -86,8 +86,8 @@ export default function Automations() {
               <div className="grid grid-cols-[1fr_1fr_auto] items-start gap-6 border-t px-4 py-3 text-sm">
                 <div>
                   <div className="mb-1 flex items-center gap-1.5 font-medium"><ShieldCheck className="size-4 text-success" />{review.ids.length} draft{review.ids.length > 1 ? "s" : ""} created</div>
-                  {review.fixes.length ? review.fixes.map((f) => <div key={f} className="text-xs text-muted-foreground">Added: {f.replace(/^Added /, "")}</div>)
-                    : <div className="text-xs text-muted-foreground">Consent check, duplicate guard and delivery verification were already in place.</div>}
+                  {review.fixes.length ? review.fixes.map((f) => <div key={f} className="text-xs text-muted-foreground">{f}</div>)
+                    : <div className="text-xs text-muted-foreground">No safety changes were needed.</div>}
                 </div>
                 <div>
                   <div className="mb-1 font-medium">Left out</div>

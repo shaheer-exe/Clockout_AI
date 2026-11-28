@@ -21,7 +21,7 @@ export default function PhonePage() {
       <header className="flex h-12 shrink-0 items-center justify-between border-b px-4">
         <div>
           <div className="text-sm font-semibold leading-tight">Messages</div>
-          <div className="text-[11px] text-muted-foreground">{snap ? `from ${snap.business}` : "Connecting…"}</div>
+          <div className="text-[11px] text-muted-foreground">{snap ? `from ${snap.business} · demo, mock SMS` : "Connecting…"}</div>
         </div>
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <span className={cn("size-1.5 rounded-full", status === "live" ? "bg-success" : "animate-pulse bg-warning")} />

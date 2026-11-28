@@ -17,9 +17,9 @@ const MODES: { id: SmsMode; label: string; desc: string }[] = [
 
 const OTHERS = [
   { name: "Twilio", desc: "Not built. The mock follows Twilio's request and webhook shape, so a real provider can replace it later." },
-  { name: "Square", desc: "Planned: bookings, customers and payments." },
-  { name: "Google Calendar", desc: "Planned: diary sync per stylist." },
-  { name: "SendGrid", desc: "Planned: email for receipts and campaigns." },
+  { name: "Square", desc: "Not built: bookings, customers and payments." },
+  { name: "Google Calendar", desc: "Not built: diary sync per stylist." },
+  { name: "SendGrid", desc: "Not built: email for receipts and campaigns." },
 ];
 
 export default function Integrations() {

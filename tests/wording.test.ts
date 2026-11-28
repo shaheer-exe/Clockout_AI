@@ -31,3 +31,24 @@ describe("message wording and model output limits", () => {
     expect(reminder.nodes[0].hours).toBe(168);
   });
 });
+
+describe("what counts as a reply keyword", () => {
+  it("only acts when the whole message is the keyword", async () => {
+    const { classify } = await import("../src/engine/inbound");
+    for (const text of ["Can't wait for tomorrow!", "Book me in for Friday", "End of the month works", "Yes please", "x marks the spot", "C u there"])
+      expect(classify(text), text).toBe("unrecognised");
+    for (const [text, intent] of [["YES", "accept_offer"], [" y! ", "accept_offer"], ["c", "confirm"], ["X.", "cancel"], ["Stop", "opt_out"], ["start", "opt_in"]] as const)
+      expect(classify(text), text).toBe(intent);
+  });
+
+  it("matches the AI draft's text to its trigger", () => {
+    const wf = lintWorkflow({ name: "x", description: "x", nodes: [
+      { type: "trigger.before_appointment", label: "t", hours: 24, template: null, max: null },
+      { type: "find.waitlist_matches", label: "f", hours: null, template: null, max: 3 },
+      { type: "action.send_sms", label: "s", hours: null, template: "offer", max: null },
+    ] }, 0, "2026-12-03T19:00");
+    expect(wf.workflow.nodes.some((n) => n.type === "find.waitlist_matches")).toBe(false);
+    expect(wf.workflow.nodes.find((n) => n.type === "action.send_sms")!.template).toBe("reminder");
+    expect(wf.fixes.join(" ")).toContain("fit the trigger");
+  });
+});

@@ -8,7 +8,7 @@ Automations for small businesses (first target: a hair salon) that check their o
 npm install
 npm run demo      # production build, served on your network at http://<this-computer>:3000
 npm run dev       # development, also reachable on your network
-npm test          # engine + inbound SMS tests (14)
+npm test          # engine, inbound SMS and wording tests
 node scripts/demo-check.mjs screenshots   # full two-device flow in a headless browser (server must be running)
 ```
 
@@ -73,7 +73,7 @@ Phone ─────POST /api/sms/inbound─────────▶ │  �
 - **No login.** Anyone who can reach the server can use the owner screens, `POST /api/actions` (including reset), `POST /api/sms/inbound` and `/phone`. The inbound webhook trusts the `From` number it is given, so it can be spoofed: with a real Twilio number you would verify Twilio's request signature first. The server listens on your whole network on purpose so a phone can connect. Use a network you trust, or your phone's hotspot.
 - **SMS is a mock.** Nothing leaves this computer. "Delivered" means the mock said so.
 - **Sample data.** Customers, prices, the 6-month revenue history and the VIP flag (spend over £900) are made up for the demo.
-- **Reply matching is simple.** Only the first word of a text is read (YES, C, X, STOP, START). Anything else goes to the owner.
+- **Reply matching is strict.** A text is only acted on when the whole message is YES, C, X, STOP or START (any case, punctuation ignored). Anything else, including "Can't wait for tomorrow", goes to the owner.
 - **Not built:** Twilio, Square, Google Calendar and email integrations; VIP, reactivation, gift-card, invoice and rota recipes.
 
 ## 2-minute pitch

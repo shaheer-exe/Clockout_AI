@@ -49,8 +49,17 @@ export function lintWorkflow(g: Generated["workflows"][number], idx: number, now
   const out: WfNode[] = [trigger];
   for (const n of nodes.slice(1)) {
     if (n.type.startsWith("trigger")) { fixes.push("Removed extra trigger"); continue; }
+    if (n.type === "find.waitlist_matches" && trigger.type !== "trigger.booking_cancelled") {
+      fixes.push("Removed waitlist matching (it only works after a cancellation)");
+      continue;
+    }
     if (n.type === "action.send_sms") {
-      if (!n.template) n.template = trigger.type === "trigger.booking_cancelled" ? "offer" : "reminder";
+      // The text must fit the trigger: offers only after a cancellation, reminders only before an appointment.
+      const wanted = trigger.type === "trigger.booking_cancelled" ? "offer" : "reminder";
+      if (n.template !== wanted) {
+        if (n.template) fixes.push(`Changed the "${n.template}" text to "${wanted}" to fit the trigger`);
+        n.template = wanted;
+      }
       if (trigger.type === "trigger.booking_cancelled" && !out.some((x) => x.type === "find.waitlist_matches")) {
         out.push({ id: "", type: "find.waitlist_matches", label: "Match waitlist", max: 3 });
         fixes.push("Added waitlist matching before sending offers");

@@ -44,7 +44,7 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">Good evening, {data.business.owner}</h1>
+        <h1 className="text-xl font-semibold tracking-tight">Hello, {data.business.owner}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {active.length} appointments tomorrow worth {gbp(bookedValue)}. {liveWorkflows.length} automation{liveWorkflows.length === 1 ? "" : "s"} running.
         </p>
@@ -54,7 +54,7 @@ export default function Dashboard() {
         <Stat label="Tomorrow" value={active.length} foot={`${gbp(bookedValue)} booked`} />
         <Stat label="Unconfirmed" value={unconfirmed.length} foot={unconfirmed.length ? unconfirmed.map((b) => customer(b.customerId).name.split(" ")[0]).slice(0, 3).join(", ") : "Everyone has confirmed"} />
         <Stat label="Recovered from waitlist" value={recovered} prefix="£" foot={openSlots.length ? `${openSlots.length} slot still open` : "No open slots"} accent />
-        <Stat label="Texts delivered" value={delivered} foot={sent > delivered ? `${sent - delivered} sent but not confirmed delivered` : "Counted only after the carrier confirms"} />
+        <Stat label="Texts delivered" value={delivered} foot={sent > delivered ? `${sent - delivered} sent but not confirmed delivered` : "Counted only after the provider confirms delivery"} />
       </div>
 
       <div className="grid grid-cols-3 gap-4">
@@ -74,7 +74,7 @@ export default function Dashboard() {
               <CardDescription>{todo.length ? `${todo.length} item${todo.length > 1 ? "s" : ""}` : "Nothing right now"}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-1">
-              {todo.length === 0 && <p className="py-4 text-sm text-muted-foreground">All checks are passing. Go home.</p>}
+              {todo.length === 0 && <p className="py-4 text-sm text-muted-foreground">All checks are passing.</p>}
               <AnimatePresence initial={false}>
                 {todo.map((t) => (
                   <motion.div key={t.key} layout initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}>

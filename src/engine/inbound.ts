@@ -9,17 +9,19 @@ const digits = (s: string) => s.replace(/\D/g, "").replace(/^0/, "44");
 
 export function findCustomerByPhone(d: DemoState, from: string) {
   const f = digits(from);
+  if (!f) return undefined; // a number with no digits matches nobody
   return d.customers.find((c) => digits(c.phone) === f);
 }
 
 export function classify(body: string): Exclude<InboundIntent, "unknown_sender"> {
-  const t = body.trim().toUpperCase().replace(/[^A-Z ]/g, "").trim();
-  const first = t.split(/\s+/)[0] ?? "";
-  if (["STOP", "UNSUBSCRIBE", "STOPALL", "END", "QUIT"].includes(first)) return "opt_out";
-  if (["START", "UNSTOP", "SUBSCRIBE"].includes(first)) return "opt_in";
-  if (["YES", "Y", "YEP", "YEAH", "BOOK"].includes(first)) return "accept_offer";
-  if (["C", "CONFIRM", "CONFIRMED"].includes(first)) return "confirm";
-  if (["X", "CANCEL", "CANT", "CANNOT"].includes(first)) return "cancel";
+  // The WHOLE message must be the keyword (ignoring case, spaces and punctuation). A sentence that merely
+  // starts with one, like "Can't wait for tomorrow!", is a message for the owner and never an action.
+  const t = body.trim().toUpperCase().replace(/[^A-Z]/g, "");
+  if (["STOP", "STOPALL", "UNSUBSCRIBE"].includes(t)) return "opt_out";
+  if (["START", "UNSTOP"].includes(t)) return "opt_in";
+  if (["YES", "Y"].includes(t)) return "accept_offer";
+  if (["C", "CONFIRM"].includes(t)) return "confirm";
+  if (["X", "CANCEL"].includes(t)) return "cancel";
   return "unrecognised";
 }
 
