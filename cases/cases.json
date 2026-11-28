@@ -22,5 +22,11 @@
     "input": { "areaM2": 25, "coats": 2, "distanceKm": 10 },
     "expected": { "net": 625.0, "vat": 118.75, "gross": 743.75 },
     "confirmedBy": "Owner: 'up to and including 10 km is free'"
+  },
+  {
+    "name": "Big job: 10% off labour over 100 m²",
+    "input": { "areaM2": 120, "coats": 1, "distanceKm": 0 },
+    "expected": { "net": 1350.0, "vat": 256.5, "gross": 1606.5 },
+    "confirmedBy": "Owner, said in the interview"
   }
 ]
