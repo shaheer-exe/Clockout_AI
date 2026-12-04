@@ -18,7 +18,8 @@ export function quote({ areaM2, coats, distanceKm }) {
     throw new Error(`"coats" must be a whole number of 1 or more, got: ${coats}`);
   }
 
-  const labourCents = Math.round(areaM2 * RATE_PER_M2_CENTS * coats);
+  const fullLabourCents = Math.round(areaM2 * RATE_PER_M2_CENTS * coats);
+  const labourCents = areaM2 > 100 ? Math.round(fullLabourCents * 0.9) : fullLabourCents;
   const paidKm = Math.max(0, distanceKm - FREE_TRAVEL_KM);
   const travelCents = Math.round(paidKm * TRAVEL_PER_KM_CENTS);
   const netCents = Math.max(MINIMUM_NET_CENTS, labourCents + travelCents);
